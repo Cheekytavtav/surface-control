@@ -23,6 +23,13 @@
         <div class="panelhead"><div><h2>Screen preview</h2><p>Share a screen or window using your browser's permission prompt.</p></div><button id="share" class="secondary" disabled>Share screen</button></div>
         <div class="preview"><video id="screenVideo" autoplay muted playsinline></video><span id="placeholder">No screen shared yet</span></div>
         <p class="hint">Screen sharing starts only when you click Share screen and choose what to share. Stop sharing from the browser's sharing indicator or this page.</p>
+        <div class="ai-box">
+          <h2>Ask AI about your screen</h2>
+          <p>Your screenshot is sent to OpenAI when you click Ask AI. Avoid sharing passwords, private messages or sensitive school/personal information.</p>
+          <textarea id="question" rows="2" maxlength="1000" placeholder="What would you like the AI to help you with?"></textarea>
+          <button id="ask" disabled>Ask AI</button>
+          <div id="answer" class="answer" aria-live="polite">AI answers will appear here.</div>
+        </div>
       </section>
       <section class="panel controls">
         <div class="panelhead"><div><h2>Controls</h2><p>Windows input helper still requires administrator approval.</p></div></div>
@@ -33,7 +40,7 @@
         <div class="field"><label for="scroll">Scroll amount</label><select id="scroll"><option value="-3">Up</option><option value="3">Down</option></select><button id="scrollBtn" disabled>Scroll</button></div>
       </section>
     </section>
-    <section class="notice"><strong>Important:</strong> Browser screen sharing replaces the blocked PowerShell screenshot. It does not bypass Windows policy and does not enable mouse/keyboard control. Those actions still use a separate Windows helper and must remain disabled unless approved by your school or parent/guardian. This prototype is not connected to ChatGPT.</section>
+    <section class="notice"><strong>Important:</strong> This version can ask OpenAI to interpret a shared screenshot, but it cannot move your mouse or type. Windows input remains disabled unless your parent/guardian and school approve a suitable helper. The API is billed separately from ChatGPT.</section>
   </main>
   <footer>Runs locally on this PC · 127.0.0.1 · Stop the terminal process to shut it down</footer>
 </body>
