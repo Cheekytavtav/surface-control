@@ -22,7 +22,16 @@ switch ($data.action) {
   "type" {
     $text = [string]$data.text
     if ($text.Length -gt 500) { throw "Text is too long." }
-    [System.Windows.Forms.SendKeys]::SendWait($text.Replace("{","{{").Replace("}","}}"))
+    $escaped = New-Object System.Text.StringBuilder
+    $special = @{ "+"="{+}"; "^"="{^}"; "%"="{%}"; "~"="{~}"; "("="{(}"; ")"="{)}"; "{"="{{}"; "}"="{}}"; "["="{[}"; "]"="{]}" }
+    foreach ($ch in $text.ToCharArray()) {
+      if ($ch -eq "`r") { continue }
+      if ($ch -eq "`n") { [void]$escaped.Append("{ENTER}"); continue }
+      if ($ch -eq "`t") { [void]$escaped.Append("{TAB}"); continue }
+      $s = [string]$ch
+      if ($special.ContainsKey($s)) { [void]$escaped.Append($special[$s]) } else { [void]$escaped.Append($s) }
+    }
+    [System.Windows.Forms.SendKeys]::SendWait($escaped.ToString())
   }
   "key" {
     $keys = @{ ENTER="{ENTER}"; TAB="{TAB}"; ESC="{ESC}"; BACKSPACE="{BACKSPACE}"; UP="{UP}"; DOWN="{DOWN}"; LEFT="{LEFT}"; RIGHT="{RIGHT}" }
