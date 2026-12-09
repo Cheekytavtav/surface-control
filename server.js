@@ -17,7 +17,7 @@ const files = { "/": "public/index.html", "/app.js": "public/app.js", "/styles.c
 
 function send(res, status, data, type = "application/json; charset=utf-8") {
   res.writeHead(status, { "Content-Type": type, "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"no-referrer", "Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" });
-  res.end(typeof data === "string" ? data : JSON.stringify(data));
+  res.end(Buffer.isBuffer(data) ? data : (typeof data === "string" ? data : JSON.stringify(data)));
 }
 function authorised(req) {
   const value = req.headers.authorization || "";
