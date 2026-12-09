@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surface Control</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">LOCAL WINDOWS ASSISTANT</div><h1>Surface Control</h1></div>
+    <div id="status" class="status paused">PAUSED</div>
+  </header>
+  <main>
+    <section class="panel setup">
+      <div><h2>Connect to this computer</h2><p>Paste the one-time token shown in the terminal window running the app.</p></div>
+      <div class="tokenrow"><input id="token" type="password" autocomplete="off" placeholder="Local access token"><button id="connect">Connect</button></div>
+      <p id="message" class="message">Not connected. Controls are locked.</p>
+    </section>
+    <section class="grid">
+      <section class="panel screen">
+        <div class="panelhead"><div><h2>Screen preview</h2><p>Capture your primary display.</p></div><button id="refresh" class="secondary" disabled>Refresh</button></div>
+        <div class="preview"><img id="screenshot" alt="Screen capture will appear here"><span id="placeholder">No screenshot yet</span></div>
+      </section>
+      <section class="panel controls">
+        <div class="panelhead"><div><h2>Controls</h2><p>Each action asks for confirmation.</p></div></div>
+        <button id="toggle" class="wide" disabled>Enable controls</button>
+        <div class="field"><label for="x">Click position (screen pixels)</label><div class="twocol"><input id="x" type="number" min="0" placeholder="X"><input id="y" type="number" min="0" placeholder="Y"></div><button id="click" disabled>Click</button></div>
+        <div class="field"><label for="typing">Type text (max 500 characters)</label><textarea id="typing" maxlength="500" rows="3" placeholder="Text to type..."></textarea><button id="type" disabled>Type text</button></div>
+        <div class="field"><label for="key">Navigation key</label><select id="key"><option>ENTER</option><option>TAB</option><option>ESC</option><option>BACKSPACE</option><option>UP</option><option>DOWN</option><option>LEFT</option><option>RIGHT</option></select><button id="press" disabled>Press key</button></div>
+        <div class="field"><label for="scroll">Scroll amount</label><select id="scroll"><option value="-3">Up</option><option value="3">Down</option></select><button id="scrollBtn" disabled>Scroll</button></div>
+      </section>
+    </section>
+    <section class="notice"><strong>Safety:</strong> This is a local prototype, not a ChatGPT connection. It only listens on this computer, starts paused, and has no terminal-command or file-management feature. Don't use it on a school-managed device without permission from the school or a parent/guardian.</section>
+  </main>
+  <footer>Runs locally on this PC · 127.0.0.1 · Stop the terminal process to shut it down</footer>
+</body>
+</html>
