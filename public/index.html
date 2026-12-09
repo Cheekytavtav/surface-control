@@ -20,11 +20,12 @@
     </section>
     <section class="grid">
       <section class="panel screen">
-        <div class="panelhead"><div><h2>Screen preview</h2><p>Capture your primary display.</p></div><button id="refresh" class="secondary" disabled>Refresh</button></div>
-        <div class="preview"><img id="screenshot" alt="Screen capture will appear here"><span id="placeholder">No screenshot yet</span></div>
+        <div class="panelhead"><div><h2>Screen preview</h2><p>Share a screen or window using your browser's permission prompt.</p></div><button id="share" class="secondary" disabled>Share screen</button></div>
+        <div class="preview"><video id="screenVideo" autoplay muted playsinline></video><span id="placeholder">No screen shared yet</span></div>
+        <p class="hint">Screen sharing starts only when you click Share screen and choose what to share. Stop sharing from the browser's sharing indicator or this page.</p>
       </section>
       <section class="panel controls">
-        <div class="panelhead"><div><h2>Controls</h2><p>Each action asks for confirmation.</p></div></div>
+        <div class="panelhead"><div><h2>Controls</h2><p>Windows input helper still requires administrator approval.</p></div></div>
         <button id="toggle" class="wide" disabled>Enable controls</button>
         <div class="field"><label for="x">Click position (screen pixels)</label><div class="twocol"><input id="x" type="number" min="0" placeholder="X"><input id="y" type="number" min="0" placeholder="Y"></div><button id="click" disabled>Click</button></div>
         <div class="field"><label for="typing">Type text (max 500 characters)</label><textarea id="typing" maxlength="500" rows="3" placeholder="Text to type..."></textarea><button id="type" disabled>Type text</button></div>
@@ -32,7 +33,7 @@
         <div class="field"><label for="scroll">Scroll amount</label><select id="scroll"><option value="-3">Up</option><option value="3">Down</option></select><button id="scrollBtn" disabled>Scroll</button></div>
       </section>
     </section>
-    <section class="notice"><strong>Safety:</strong> This is a local prototype, not a ChatGPT connection. It only listens on this computer, starts paused, and has no terminal-command or file-management feature. Don't use it on a school-managed device without permission from the school or a parent/guardian.</section>
+    <section class="notice"><strong>Important:</strong> Browser screen sharing replaces the blocked PowerShell screenshot. It does not bypass Windows policy and does not enable mouse/keyboard control. Those actions still use a separate Windows helper and must remain disabled unless approved by your school or parent/guardian. This prototype is not connected to ChatGPT.</section>
   </main>
   <footer>Runs locally on this PC · 127.0.0.1 · Stop the terminal process to shut it down</footer>
 </body>
