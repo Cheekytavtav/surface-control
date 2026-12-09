@@ -1,0 +1,13 @@
+{
+  "name": "surface-control",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A safe local Windows desktop control application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
