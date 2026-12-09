@@ -2,12 +2,12 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { spawn } = require("node:child_process");
 
 const HOST = "127.0.0.1";
 const PORT = 8765;
 const ROOT = __dirname;
 const LOCAL = path.join(ROOT, ".local");
+const KEY_FILE = path.join(LOCAL, "openai-api-key.txt");
 fs.mkdirSync(LOCAL, { recursive: true });
 const TOKEN = crypto.randomBytes(24).toString("hex");
 let paused = true;
@@ -29,25 +29,59 @@ function localOrigin(req) {
   const origin = req.headers.origin;
   return !origin || origin === "http://127.0.0.1:" + PORT || origin === "http://localhost:" + PORT;
 }
-function readBody(req) {
+function readBody(req, limit = 8 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
-    let body = "";
-    req.on("data", chunk => { body += chunk; if (body.length > 8192) reject(new Error("Request too large")); });
-    req.on("end", () => { try { resolve(JSON.parse(body || "{}")); } catch { reject(new Error("Invalid JSON")); } });
+    let body = "", size = 0, failed = false;
+    req.on("data", chunk => {
+      size += chunk.length;
+      if (size > limit) { failed = true; reject(new Error("Request too large")); req.destroy(); return; }
+      body += chunk.toString("utf8");
+    });
+    req.on("end", () => {
+      if (failed) return;
+      try { resolve(JSON.parse(body || "{}")); } catch { reject(new Error("Invalid JSON")); }
+    });
     req.on("error", reject);
   });
 }
-function runPowerShell(script, input = "") {
-  return new Promise((resolve, reject) => {
-    const child = spawn("powershell.exe", ["-NoProfile", "-File", path.join(ROOT, script)], { cwd: ROOT, windowsHide: true });
-    let out = "", err = "";
-    child.stdout.on("data", d => out += d.toString());
-    child.stderr.on("data", d => err += d.toString());
-    child.on("error", reject);
-    child.on("close", code => code === 0 ? resolve(out.trim()) : reject(new Error(err.trim() || "PowerShell helper failed")));
-    if (input) child.stdin.write(input);
-    child.stdin.end();
+function getApiKey() {
+  if (!fs.existsSync(KEY_FILE)) return "";
+  return fs.readFileSync(KEY_FILE, "utf8").trim();
+}
+function extractText(data) {
+  if (typeof data.output_text === "string") return data.output_text;
+  const parts = [];
+  for (const item of (data.output || [])) {
+    for (const content of (item.content || [])) {
+      if (content.type === "output_text" && content.text) parts.push(content.text);
+    }
+  }
+  return parts.join("\n");
+}
+async function askOpenAI(question, image) {
+  const apiKey = getApiKey();
+  if (!apiKey) throw new Error("OpenAI API key not set. Add it to .local/openai-api-key.txt, then restart Surface Control.");
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "gpt-4.1-mini",
+      store: false,
+      input: [{
+        role: "user",
+        content: [
+          { type: "input_text", text: question || "Describe what is visible on this screen and suggest the next safe step." },
+          { type: "input_image", image_url: image, detail: "high" }
+        ]
+      }]
+    })
   });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = data.error && data.error.message ? data.error.message : "OpenAI API request failed (" + response.status + ")";
+    throw new Error(detail);
+  }
+  return extractText(data) || "The AI returned no text. Try asking a more specific question.";
 }
 
 const server = http.createServer(async (req, res) => {
@@ -61,22 +95,17 @@ const server = http.createServer(async (req, res) => {
       if (!authorised(req)) return send(res, 401, { error:"Enter the local access token" });
       if (req.method === "GET" && req.url === "/api/state") return send(res, 200, { paused, host:HOST, port:PORT });
       if (req.method === "POST" && req.url === "/api/pause") {
-        const body = await readBody(req);
+        const body = await readBody(req, 8192);
         paused = body.paused !== false;
         return send(res, 200, { paused });
       }
-      if (req.method === "GET" && req.url === "/api/screenshot") {
-        await runPowerShell("scripts/screenshot.ps1");
-        const shot = path.join(LOCAL, "screen.png");
-        return send(res, 200, fs.readFileSync(shot), "image/png");
-      }
-      if (req.method === "POST" && req.url === "/api/action") {
-        if (paused) return send(res, 423, { error:"Controls are paused" });
+      if (req.method === "POST" && req.url === "/api/ask") {
         const body = await readBody(req);
-        const allowed = ["click", "type", "key", "scroll"];
-        if (!allowed.includes(body.action)) return send(res, 400, { error:"Action not allowed" });
-        await runPowerShell("scripts/action.ps1", JSON.stringify(body));
-        return send(res, 200, { ok:true });
+        if (typeof body.question !== "string" || body.question.length > 1000) return send(res, 400, { error:"Question must be 1,000 characters or fewer." });
+        if (typeof body.image !== "string" || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(body.image)) return send(res, 400, { error:"Share your screen first so the AI has an image to inspect." });
+        if (body.image.length > 7 * 1024 * 1024) return send(res, 413, { error:"Screenshot is too large. Try sharing a smaller window or display." });
+        const answer = await askOpenAI(body.question, body.image);
+        return send(res, 200, { answer });
       }
       return send(res, 404, { error:"Not found" });
     }
