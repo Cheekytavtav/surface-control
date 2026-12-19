@@ -23,24 +23,30 @@
         <div class="panelhead"><div><h2>Screen preview</h2><p>Share a screen or window using your browser's permission prompt.</p></div><button id="share" class="secondary" disabled>Share screen</button></div>
         <div class="preview"><video id="screenVideo" autoplay muted playsinline></video><span id="placeholder">No screen shared yet</span></div>
         <p class="hint">Screen sharing starts only when you click Share screen and choose what to share. Stop sharing from the browser's sharing indicator or this page.</p>
+        <div class="handoff-box">
+          <div><h2>Work with ChatGPT for free</h2><p>Capture the shared screen, download it, and copy a prompt for this ChatGPT conversation. Then attach the image here. No API key or second AI is needed.</p></div>
+          <textarea id="task" rows="2" maxlength="1000" placeholder="What do you want ChatGPT to help you do?"></textarea>
+          <button id="handoff" disabled>Prepare screenshot for ChatGPT</button>
+          <p id="handoffMessage" class="handoff-message" aria-live="polite">Share your screen first.</p>
+        </div>
         <div class="ai-box">
-          <h2>Ask AI about your screen</h2>
-          <p>Your screenshot is sent to OpenAI when you click Ask AI. Avoid sharing passwords, private messages or sensitive school/personal information.</p>
-          <textarea id="question" rows="2" maxlength="1000" placeholder="What would you like the AI to help you with?"></textarea>
-          <button id="ask" disabled>Ask AI</button>
-          <div id="answer" class="answer" aria-live="polite">AI answers will appear here.</div>
+          <h2>Optional API assistant</h2>
+          <p>This uses a separately billed OpenAI API key. It is not required for the free ChatGPT handoff above.</p>
+          <textarea id="question" rows="2" maxlength="1000" placeholder="Ask a question about your screen (API key required)"></textarea>
+          <button id="ask" disabled>Ask API assistant</button>
+          <div id="answer" class="answer" aria-live="polite">API answers will appear here.</div>
         </div>
       </section>
       <section class="panel controls">
-        <div class="panelhead"><div><h2>Controls</h2><p>Windows input helper still requires administrator approval.</p></div></div>
-        <button id="toggle" class="wide" disabled>Enable controls</button>
+        <div class="panelhead"><div><h2>Controls</h2><p>Windows input helper is not implemented in this prototype.</p></div></div>
+        <button id="toggle" class="wide" disabled>Controls locked</button>
         <div class="field"><label for="x">Click position (screen pixels)</label><div class="twocol"><input id="x" type="number" min="0" placeholder="X"><input id="y" type="number" min="0" placeholder="Y"></div><button id="click" disabled>Click</button></div>
-        <div class="field"><label for="typing">Type text (max 500 characters)</label><textarea id="typing" maxlength="500" rows="3" placeholder="Text to type..."></textarea><button id="type" disabled>Type text</button></div>
+        <div class="field"><label for="typing">Type text</label><textarea id="typing" maxlength="500" rows="3" placeholder="Text to type..."></textarea><button id="type" disabled>Type text</button></div>
         <div class="field"><label for="key">Navigation key</label><select id="key"><option>ENTER</option><option>TAB</option><option>ESC</option><option>BACKSPACE</option><option>UP</option><option>DOWN</option><option>LEFT</option><option>RIGHT</option></select><button id="press" disabled>Press key</button></div>
         <div class="field"><label for="scroll">Scroll amount</label><select id="scroll"><option value="-3">Up</option><option value="3">Down</option></select><button id="scrollBtn" disabled>Scroll</button></div>
       </section>
     </section>
-    <section class="notice"><strong>Important:</strong> This version can ask OpenAI to interpret a shared screenshot, but it cannot move your mouse or type. Windows input remains disabled unless your parent/guardian and school approve a suitable helper. The API is billed separately from ChatGPT.</section>
+    <section class="notice"><strong>Current limitation:</strong> The free handoff lets this actual ChatGPT conversation inspect screenshots and advise you, but you must upload the screenshot and carry out the instructions yourself. It is not a live connection or remote-control system. The optional API assistant is separate and may cost money.</section>
   </main>
   <footer>Runs locally on this PC · 127.0.0.1 · Stop the terminal process to shut it down</footer>
 </body>
