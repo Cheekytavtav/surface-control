@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let token = "";
+let token = new URLSearchParams(window.location.search).get("token") || "";
 let paused = true;
 let screenStream = null;
 function headers() { return { "Content-Type":"application/json", "Authorization":"Bearer " + token }; }
@@ -95,3 +95,18 @@ $("type").addEventListener("click", act);
 $("press").addEventListener("click", act);
 $("scrollBtn").addEventListener("click", act);
 render();
+
+if (token) {
+  const initialToken = token;
+  $("token").value = "";
+  history.replaceState({}, document.title, window.location.pathname);
+  request("/api/state").then(s => {
+    paused = s.paused;
+    render();
+    message("Connected automatically. Share your screen when ready.");
+  }).catch(e => {
+    token = "";
+    render();
+    message("Automatic connection failed: " + e.message, true);
+  });
+}
