@@ -1,46 +1,33 @@
 # Surface Control
 
-A local Windows screen-sharing dashboard with a free manual handoff to your existing ChatGPT conversation.
+A local Windows desktop application for sharing a screen and handing screenshots to your existing ChatGPT conversation.
 
-## Requirements
-- Windows 10 or 11
-- Node.js 20 or newer
-- A browser that supports screen sharing
+## Windows desktop installer
+The GitHub Actions workflow builds a Windows installer automatically after relevant changes reach `main`.
 
-## Start
-1. Download the latest ZIP from GitHub and extract it into a folder.
-2. Run `START.bat`.
-3. Open `http://127.0.0.1:8765` in a browser on the same computer.
-4. Copy the one-time access token printed in the terminal into the dashboard.
-5. Click **Share screen** and choose the screen or window you want to share.
+1. Open the repository's **Actions** tab.
+2. Select **Build Surface Control for Windows**.
+3. Open the latest successful run.
+4. Download the `Surface-Control-Windows-Installer` artifact.
+5. Extract the downloaded artifact ZIP and run the installer.
+6. Search Windows for **Surface Control** and pin it to Start if desired.
 
-## Free ChatGPT handoff (no API key)
-1. In the dashboard, describe what you want ChatGPT to help with.
-2. Click **Prepare screenshot for ChatGPT**.
-3. The screenshot downloads as `surface-control-screen.jpg`, and the prompt is copied to your clipboard.
-4. Return to your existing ChatGPT conversation, attach the downloaded screenshot, and paste the prompt.
-5. ChatGPT will inspect the screenshot and give you steps. You carry them out on your computer.
+The installer creates a Start Menu shortcut. Launching the app starts its local server, generates a temporary access token internally, and connects the window automatically. You do not need to enter the token.
 
-This uses your existing ChatGPT conversation and does not require a second AI, API key, or subscription upgrade. It is a manual handoff, not a live connection or remote-control feature.
+## Free ChatGPT handoff
+1. Click **Share screen** and choose the screen or window.
+2. Describe the task in **Work with ChatGPT for free**.
+3. Click **Prepare screenshot for ChatGPT**.
+4. Attach the downloaded screenshot to your existing ChatGPT conversation and paste the copied prompt.
+
+This uses your existing ChatGPT conversation without a second AI, API key or subscription upgrade. It is a manual handoff, not a live connection or remote-control feature.
 
 ## Optional OpenAI API assistant
-The separate **Optional API assistant** panel uses the OpenAI API, which is billed separately from ChatGPT subscriptions. It is not required for the free handoff.
+The optional API assistant uses the OpenAI API, billed separately from ChatGPT. It is not required for the free handoff. If configured, store the key in `openai-api-key.txt` in the app's user-data folder. In the installed Windows app this is the Electron user-data directory shown by Windows for Surface Control. Never commit API keys or share screenshots containing private information.
 
-1. Have a parent or guardian help create and manage the API account, key and spending controls.
-2. In the project folder, create a folder named `.local`.
-3. Inside `.local`, create a text file named `openai-api-key.txt`.
-4. Paste the API key into that file and save it. Do not commit or share this file.
-5. Restart `START.bat`, reconnect with the new one-time token, and share your screen.
-
-The key is read only by the local Node server and is not sent to the browser. The `.local` folder is excluded by `.gitignore`. Screen images and questions are sent to OpenAI when you click **Ask API assistant**. Do not share screens containing passwords, private messages, personal information or confidential school material.
-
-## Current features and limitations
-- Local dashboard protected by a one-time token
-- Browser-based screen sharing
-- Free screenshot download and prompt-copy handoff to your existing ChatGPT conversation
-- Optional separately billed OpenAI visual question answering
-- No mouse/keyboard execution in this prototype
-- This is not a live ChatGPT connector or secure remote-access product.
-- The server binds only to `127.0.0.1`; do not expose it to your network.
+## Safety and limitations
+- Screen sharing starts only after you choose it in the app.
+- This prototype does not control the mouse or keyboard.
+- The app's local server binds to loopback only and uses a fresh temporary access token each launch.
 - Do not bypass school security or script restrictions. Ask the school administrator and a parent/guardian before adding computer-control capabilities to a school-managed device.
-- Press Ctrl+C in the terminal to stop the server.
+- Close the app to stop its local server.
