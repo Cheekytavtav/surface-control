@@ -97,7 +97,6 @@ $("scrollBtn").addEventListener("click", act);
 render();
 
 if (token) {
-  const initialToken = token;
   $("token").value = "";
   history.replaceState({}, document.title, window.location.pathname);
   request("/api/state").then(s => {
