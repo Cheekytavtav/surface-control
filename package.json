@@ -1,13 +1,45 @@
 {
   "name": "surface-control",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "A safe local Windows desktop control application",
-  "main": "server.js",
+  "description": "A local Windows desktop screen assistant",
+  "main": "main.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "electron .",
+    "start:web": "node server.js",
+    "dist:win": "electron-builder --win nsis"
   },
-  "engines": {
-    "node": ">=20"
+  "devDependencies": {
+    "electron": "^36.3.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.surfacecontrol.desktop",
+    "productName": "Surface Control",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "server.js",
+      "public/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Surface Control"
+    }
   }
 }
