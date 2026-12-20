@@ -24,10 +24,10 @@
         <div class="preview"><video id="screenVideo" autoplay muted playsinline></video><span id="placeholder">No screen shared yet</span></div>
         <p class="hint">Screen sharing starts only when you click Share screen and choose what to share. Stop sharing from the browser's sharing indicator or this page.</p>
         <div class="handoff-box">
-          <div><h2>Work with ChatGPT for free</h2><p>Capture the shared screen, download it, and copy a prompt for this ChatGPT conversation. Then attach the image here. No API key or second AI is needed.</p></div>
+          <div><h2>Work with ChatGPT for free</h2><p>Capture your screen, copy the image straight to your clipboard, then paste it into this ChatGPT conversation. You can also drag the captured image into ChatGPT. No downloads, API key or second AI needed.</p></div>
           <textarea id="task" rows="2" maxlength="1000" placeholder="What do you want ChatGPT to help you do?"></textarea>
-          <button id="handoff" disabled>Prepare screenshot for ChatGPT</button>
-          <p id="handoffMessage" class="handoff-message" aria-live="polite">Share your screen first.</p>
+          <div class="handoff-actions"><button id="handoff" disabled>Capture &amp; copy screenshot</button><button id="copyPrompt" class="secondary" disabled>Copy task prompt</button></div>
+          <div class="capture-result"><img id="handoffImage" alt="Captured screen ready to drag into ChatGPT" draggable="true" hidden><p id="handoffMessage" class="handoff-message" aria-live="polite">Share your screen first.</p></div>
         </div>
         <div class="ai-box">
           <h2>Optional API assistant</h2>
