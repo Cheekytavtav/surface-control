@@ -2,6 +2,8 @@ const $ = id => document.getElementById(id);
 let token = new URLSearchParams(window.location.search).get("token") || "";
 let paused = true;
 let screenStream = null;
+let latestScreenshot = null;
+let latestPrompt = "";
 function headers() { return { "Content-Type":"application/json", "Authorization":"Bearer " + token }; }
 function message(text, bad = false) { $("message").textContent = text; $("message").className = bad ? "message error" : "message"; }
 function render() {
@@ -11,6 +13,7 @@ function render() {
   ["share","toggle","click","type","press","scrollBtn"].forEach(id => $(id).disabled = !token);
   $("ask").disabled = !token || !screenStream;
   $("handoff").disabled = !token || !screenStream;
+  $("copyPrompt").disabled = !latestPrompt;
 }
 async function request(url, options = {}) {
   const r = await fetch(url, { ...options, headers:{ ...headers(), ...(options.headers || {}) } });
@@ -26,7 +29,7 @@ function captureFrame() {
   canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
   canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
   canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-  return new Promise(resolve => canvas.toBlob(blob => resolve({blob, dataUrl:canvas.toDataURL("image/jpeg",0.82)}), "image/jpeg", 0.88));
+  return new Promise(resolve => canvas.toBlob(blob => resolve({blob, dataUrl:canvas.toDataURL("image/jpeg",0.82)}), "image/png"));
 }
 $("connect").addEventListener("click", async () => {
   token = $("token").value.trim();
@@ -61,22 +64,39 @@ $("handoff").addEventListener("click", async () => {
   try {
     const {blob} = await captureFrame();
     if (!blob) throw new Error("Could not create the screenshot. Try sharing again.");
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "surface-control-screen.jpg";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    const task = $("task").value.trim() || "Please inspect this screenshot and tell me the safest useful next steps.";
-    const prompt = "I am using my Surface Control app. Please inspect the attached screenshot of my Surface screen. My task: " + task + "\n\nPlease use what is visible in the screenshot, give clear numbered steps, and do not assume you can control my computer. If you need another screenshot or detail, ask for it.";
+    latestScreenshot = new File([blob], "surface-control-screen.png", {type:"image/png"});
+    const image = $("handoffImage");
+    if (image.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl);
+    const objectUrl = URL.createObjectURL(blob);
+    image.dataset.objectUrl = objectUrl;
+    image.src = objectUrl;
+    image.hidden = false;
+    image.title = "Drag this screenshot into ChatGPT";
+    image.ondragstart = event => {
+      event.dataTransfer.effectAllowed = "copy";
+      event.dataTransfer.items.add(latestScreenshot);
+    };
+    latestPrompt = "I am using my Surface Control app. Please inspect the attached screenshot of my Surface screen. My task: " + ($("task").value.trim() || "Please inspect this screenshot and tell me the safest useful next steps.") + "\\n\\nPlease use what is visible in the screenshot, give clear numbered steps, and do not assume you can control my computer. If you need another screenshot or detail, ask for it.";
     try {
-      await navigator.clipboard.writeText(prompt);
-      $("handoffMessage").textContent = "Screenshot downloaded and ChatGPT prompt copied. Return to this conversation, attach surface-control-screen.jpg, and paste the prompt.";
-    } catch {
-      $("handoffMessage").textContent = "Screenshot downloaded. Copy this prompt and attach surface-control-screen.jpg in ChatGPT:\n" + prompt;
+      if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === "undefined") throw new Error("Image clipboard is not supported in this browser.");
+      await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+      $("handoffMessage").textContent = "Screenshot copied! Switch to ChatGPT and press Ctrl+V. You can also drag the thumbnail into the ChatGPT message box. Use Copy task prompt if you want to include your instructions.";
+    } catch (clipboardError) {
+      $("handoffMessage").textContent = "Screenshot captured. Drag the thumbnail into ChatGPT. Clipboard copy was unavailable: " + clipboardError.message;
     }
+    render();
   } catch (e) {
     $("handoffMessage").textContent = e.message;
   } finally { $("handoff").disabled = !token || !screenStream; }
+});
+$("copyPrompt").addEventListener("click", async () => {
+  if (!latestPrompt) return;
+  try {
+    await navigator.clipboard.writeText(latestPrompt);
+    $("handoffMessage").textContent = "Task prompt copied. Paste it into ChatGPT after the screenshot.";
+  } catch (e) {
+    $("handoffMessage").textContent = "Could not access the clipboard: " + e.message;
+  }
 });
 $("ask").addEventListener("click", async () => {
   $("ask").disabled = true;
